@@ -31,7 +31,7 @@ jobs:
     if: ${{ always() && github.event_name == 'schedule' && needs.fuzz.result != 'skipped' }}
     permissions:
       issues: write
-    uses: pedrobtz/r-actions/.github/workflows/report.yml@4062705ecc3560e85ec8045b30d0e9951fa447a2 # v1 (v1.30.0)
+    uses: pedrobtz/r-actions/.github/workflows/report.yml@v1
     with:
       name: fuzz
       result: ${{ needs.fuzz.result }}
