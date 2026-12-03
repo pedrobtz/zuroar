@@ -18,7 +18,7 @@ The checks run on GitHub Actions through the reusable workflows of
   without long double)
 * AddressSanitizer (GCC and clang), UndefinedBehaviorSanitizer (GCC and
   clang), valgrind, LTO, rchk, `-fanalyzer`, and R's constant checks
-* `gctorture` at step 20 over the whole test suite
+* `gctorture` at step 100 over the whole test suite
 * Three builds of the bundled CRoaring library, which selects AVX2 and
   AVX-512 code at run time: the default, one without AVX-512, and the
   portable scalar code

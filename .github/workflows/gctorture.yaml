@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 # Stage 1 adds this as the first compiled code lands. Pull requests and pushes run the wide quick-step under a 10-minute budget;
-# past it the check fails. The schedule and a manual dispatch run step 20,
+# past it the check fails. The schedule and a manual dispatch run step 100,
 # the sensitive setting, which can take hours: dispatch it on a branch with
 # `gh workflow run gctorture.yaml --ref <branch>` before a release, or before
 # merging a change to PROTECTs or finalizers.
@@ -33,7 +33,7 @@ jobs:
       timeout-minutes: 330
       # Pull requests: step 500 (the default) ran past the 10-minute budget
       # once the 64-bit tests landed (Stage 7, 2026-11-07); cost scales as
-      # about 1/step. The scheduled full run keeps step 20.
+      # about 1/step. The scheduled full run uses step 100.
       quick-step: 2000
 
   # A scheduled failure otherwise notifies only whoever last edited the cron
@@ -69,7 +69,7 @@ jobs:
           fi
           # A job that reached timeout-minutes is `cancelled`; that is a
           # failure here too.
-          body="Scheduled gctorture at step 20 ended \`$RESULT\` on ${SHA:0:7}: $RUN"
+          body="Scheduled gctorture at step 100 ended \`$RESULT\` on ${SHA:0:7}: $RUN"
           if [ -n "$open" ]; then
             gh issue comment "$open" --repo "$REPO" --body "$body"
           else
