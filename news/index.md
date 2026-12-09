@@ -1,6 +1,6 @@
 # Changelog
 
-## zuroar 0.1.0
+## zuroar (development version)
 
 - New package: compressed sets of unsigned integers built on a bundled
   copy of CRoaring 5.4.0. First release.
