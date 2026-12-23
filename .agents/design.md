@@ -182,9 +182,18 @@ ALTREP methods read through CRoaring and never expand the set:
   `saveRDS()`, `serialize()`, `parallel` and `mirai` round-trip a bitmap
   with no hook and no bytes kept at rest.
 - `Is_sorted` reports increasing and `No_NA` true, so `sort()` and
-  `anyNA()` are free.
+  `anyNA()` are free. *Corrected 2026-12-23 (Stage 11, #38):* R
+  consults `No_NA` only for an unclassed vector; `anyNA()` on a classed
+  one calls `is.na()` and scans the result, which took 118 s for 2^31
+  values. `anyNA.zuroar()` returns `FALSE` directly, `sort()` is the S3
+  method of §6.6, and `is.unsorted()` reads `Is_sorted`; a test counts
+  the values read through `Elt` and `Get_region` and expects none.
 - `Extract_subset` returns a bitmap for a positional index, as §6.6
-  specifies for `[`.
+  specifies for `[`. *Amended 2026-12-23 (Stage 11, #33):* only for
+  strictly increasing positions, compared as doubles; any other index is
+  a `zuroar_error_unsupported`. R gives the result the names subset by
+  the same index, so a bitmap, which sorts and de-duplicates, would put
+  names on the wrong values.
 - `Duplicate` returns a new ALTREP object sharing containers through
   copy-on-write; `Inspect` prints the cardinality and container kinds.
 
@@ -352,6 +361,17 @@ bits; mixing the classes in one operation is a
 `roar_prev()` return text, and `roar_values()` defaults to
 `type = "character"`; `as.character()` is defined for both classes.
 
+*Settled 2026-12-23 (Stage 11, #34, #35):* a bitmap is accepted wherever
+values are taken (`roar(y)`, `roar_add(x, y)`, `roar_contains(x, y)`,
+`roar_rank(x, y)` and the rest) and read as its values, region by
+region; a bitmap of the other width is the mixing error above. The value
+readers read every input through `INTEGER_GET_REGION()` and
+`REAL_GET_REGION()`, never a data pointer, so no ALTREP input is
+expanded on the way. A number with a class other than a bitmap's
+(`Date`, `difftime`, bit64's `integer64`) is a `zuroar_error_value`: an
+`integer64` keeps 64-bit integers in a double's bits, and stripping its
+class read `NA_integer64_` as 0.
+
 ### 6.2 Ranges, rank and select
 
 R conventions at the boundary (D6). Ranges are inclusive at both ends,
@@ -483,6 +503,15 @@ kept compressed (D11). Positions count from 1 and are doubles, since a
 - **`sort(x)` and `unique(x)`** return `x`; `sort(x, decreasing = TRUE)`
   is an error, as is `rev(x)`: a set has no reversed form, and
   `rev(as.double(x))` is one call away.
+- **Data frames.** *Settled 2026-12-23 (Stage 11, #32):* the set
+  semantics of `x[i]` above stay, so a bitmap column keeps a data frame's
+  rows aligned only under subsets that keep the row order (a logical
+  filter, increasing positions). `df[order(...), ]` or `df[c(1, 1), ]`
+  leave the column holding the set of the selected values, not one value
+  per row. `?zuroar-index` says so and says to convert the column with
+  `as.double()` first. Refusing a non-increasing `i` instead would break
+  `x[c(5, 2, 5)]`, which this section defines; that is the maintainer's
+  call to reopen.
 - **`v %in% x` and `match(v, x)`** work for a `zuroar` because it is a
   vector (D17). *Corrected 2026-11-07 (Stage 7):* R does not read the
   bitmap through `Elt` here. `match()` passes a classed table through
@@ -495,6 +524,11 @@ kept compressed (D11). Positions count from 1 and are doubles, since a
   `zuroar64`, an external pointer, they are R's own error: base R's
   `match()` rejects a non-vector before it consults `mtfrm()` (found
   2026-11-06), so the RFC's `mtfrm()` plan could never have worked there.
+  *Corrected 2026-12-23 (Stage 11):* R 4.6 does consult `mtfrm()` for
+  it, through the default `as.character()`, so `100000 %in% z` compared
+  `"1e+05"` with `"100000"` and was `FALSE` for a value `z` holds.
+  `mtfrm.zuroar64()` now signals `zuroar_error_unsupported` naming
+  `roar_contains()`.
 - **Positions** follow R where the design is silent (settled 2026-11-06,
   Stage 5): fractional positions truncate toward zero, zeros are dropped,
   and a logical index longer than `x` is a `zuroar_error_index` (R would
@@ -511,9 +545,12 @@ kept compressed (D11). Positions count from 1 and are doubles, since a
 
 `for (v in x)`, `lapply(x, f)` and `vapply()` iterate the values one at a
 time through the ALTREP `Elt` method (D17), so they are correct and cost
-one pass. `union()`, `intersect()` and `setdiff()` are not generic and
-expand through `as.double()`; the set operators of §6.3 are the
-compressed forms.
+one pass. `union()`, `intersect()` and `setdiff()` are not generic.
+*Corrected 2026-12-23 (Stage 11, #64):* given two bitmaps, they keep the
+class and so reach `c()`, `unique()` and `[`, and return bitmaps holding
+the right set; given a bitmap and a plain vector, they expand the bitmap
+through `as.double()` and return a plain vector, as base R does. The set
+operators of §6.3 are the compressed forms.
 
 ## 7. Building the vendored C
 
@@ -641,7 +678,10 @@ wrapper unit, so the file that includes `roaring.c` holds nothing else.
   `length()` and gives the right text from `roar64_length()`, including
   the full 2^64 range. *Amended 2026-11-06:* neither can be built in
   memory (§6.1); the tests cover `roar64_length()` up to 2^40 values and
-  the refusal of larger ranges.
+  the refusal of larger ranges. *Amended 2026-12-23 (Stage 11, #43):* the
+  2^40-value build took 11 s and 1.26 GB, under valgrind and ASan too, so
+  the exact text is tested on 2^33 values, and the refusal at its
+  boundary, 2^40 + 1 values, on each path that adds a range.
 - **`mirai`.** With `roar_serial_config()` set, a bitmap round-trips
   through a local daemon (skipped when `mirai` is not installed).
 - **Interoperability.** Fixtures written by `pyroaring` and Java's
@@ -795,8 +835,10 @@ any of them.
   column prints? Today it returns the one-line description that `print()`
   shows (§6.6), and `print()` of such a data frame reports a corrupt
   frame. An element-wise `format()` on a large bitmap would expand it, as
-  `as.double()` does explicitly. The data frame itself builds, subsets
-  and indexes correctly either way.
+  `as.double()` does explicitly. The data frame itself builds, and
+  subsets correctly when the subset keeps the row order; reordering or
+  repeating rows does not keep the column aligned (§6.6, Data frames,
+  settled 2026-12-23).
 
 ## 13. Sources and verification
 

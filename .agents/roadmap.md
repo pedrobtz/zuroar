@@ -529,6 +529,12 @@ twice and only the submission itself is left.
 
 **Design.** §11.
 
+**Deviation (2026-12-23).** The refusal of a 64-bit range that adds more
+than 2^40 values is tested at 2^40 + 1 values, but the largest allowed
+range, 2^40 values, is no longer built: it took 11 s and 1.26 GB on
+every leg, valgrind and ASan included (#43, design §8). An off-by-one
+that refused 2^40 values would pass; one that allowed 2^40 + 1 would not.
+
 ## After 0.1.0
 
 From design §2, in the order expected:
