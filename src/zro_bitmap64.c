@@ -89,6 +89,8 @@ static bool zro64_parse(const char *s, uint64_t *out) {
   return true;
 }
 
+#define ZRO64_READ_CHUNK 1024
+
 static void zro64_values(SEXP v, uint64_t *out) {
   R_xlen_t n = XLENGTH(v);
   if (TYPEOF(v) == STRSXP) {
@@ -105,29 +107,41 @@ static void zro64_values(SEXP v, uint64_t *out) {
       }
     }
   } else if (TYPEOF(v) == REALSXP) {
-    const double *p = REAL(v);
-    for (R_xlen_t i = 0; i < n; i++) {
-      double d = p[i];
-      if (ISNAN(d)) {
-        zro_abort("zuroar_error_value",
-                  "Element %.0f is NA; values " ZRO64_DOMAIN ".", (double)(i + 1));
+    /* By region, never through a data pointer, as zro_values_u32(). */
+    double p[ZRO64_READ_CHUNK];
+    for (R_xlen_t at = 0; at < n; at += ZRO64_READ_CHUNK) {
+      R_xlen_t got = REAL_GET_REGION(v, at, ZRO64_READ_CHUNK, p);
+      zro_check_region(got, n - at, ZRO64_READ_CHUNK);
+      for (R_xlen_t k = 0; k < got; k++) {
+        R_xlen_t i = at + k;
+        double d = p[k];
+        if (ISNAN(d)) {
+          zro_abort("zuroar_error_value",
+                    "Element %.0f is NA; values " ZRO64_DOMAIN ".",
+                    (double)(i + 1));
+        }
+        if (!(d >= 0 && d < ZRO_2_53 && d == floor(d))) {
+          zro_abort("zuroar_error_value",
+                    "Element %.0f is %.17g; values " ZRO64_DOMAIN ".",
+                    (double)(i + 1), d);
+        }
+        out[i] = (uint64_t)d;
       }
-      if (!(d >= 0 && d < ZRO_2_53 && d == floor(d))) {
-        zro_abort("zuroar_error_value",
-                  "Element %.0f is %.17g; values " ZRO64_DOMAIN ".",
-                  (double)(i + 1), d);
-      }
-      out[i] = (uint64_t)d;
     }
   } else if (TYPEOF(v) == INTSXP) {
-    const int *p = INTEGER(v);
-    for (R_xlen_t i = 0; i < n; i++) {
-      if (p[i] == NA_INTEGER || p[i] < 0) {
-        zro_abort("zuroar_error_value",
-                  "Element %.0f is NA or negative; values " ZRO64_DOMAIN ".",
-                  (double)(i + 1));
+    int p[ZRO64_READ_CHUNK];
+    for (R_xlen_t at = 0; at < n; at += ZRO64_READ_CHUNK) {
+      R_xlen_t got = INTEGER_GET_REGION(v, at, ZRO64_READ_CHUNK, p);
+      zro_check_region(got, n - at, ZRO64_READ_CHUNK);
+      for (R_xlen_t k = 0; k < got; k++) {
+        R_xlen_t i = at + k;
+        if (p[k] == NA_INTEGER || p[k] < 0) {
+          zro_abort("zuroar_error_value",
+                    "Element %.0f is NA or negative; values " ZRO64_DOMAIN ".",
+                    (double)(i + 1));
+        }
+        out[i] = (uint64_t)p[k];
       }
-      out[i] = (uint64_t)p[i];
     }
   } else {
     zro_abort("zuroar_error_value", "Values " ZRO64_DOMAIN ".");
@@ -216,15 +230,25 @@ SEXP zro64_from_range(SEXP range) {
 }
 
 /* Promotes a 32-bit bitmap; the 32-bit argument is copied first, because
- * roaring64_bitmap_move_from_roaring32() empties what it moves from. */
+ * roaring64_bitmap_move_from_roaring32() empties what it moves from. Every
+ * attached 32-bit bitmap is copy-on-write, so that copy's containers are
+ * shared wrappers, and the move hands them to roaring64 as they are.
+ * roaring64 does not support shared containers (#31: reading one crashed
+ * R), so the moved bitmap is copied once more by roaring64_bitmap_copy(),
+ * which unwraps every container into one the result owns, and the
+ * intermediate is freed, releasing its references. */
 SEXP zro64_promote(SEXP x) {
   const roaring_bitmap_t *src = zro_get(x);
   SEXP out = PROTECT(zro64_shell());
   roaring_bitmap_t *copy = roaring_bitmap_copy(src);
   roaring64_bitmap_t *r = NULL;
   if (copy != NULL) {
-    r = roaring64_bitmap_move_from_roaring32(copy);
+    roaring64_bitmap_t *moved = roaring64_bitmap_move_from_roaring32(copy);
     roaring_bitmap_free(copy);
+    if (moved != NULL) {
+      r = roaring64_bitmap_copy(moved);
+      roaring64_bitmap_free(moved);
+    }
   }
   zro64_attach(out, r);
   UNPROTECT(1);

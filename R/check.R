@@ -3,6 +3,9 @@
 # type is checked.
 
 check_values <- function(values, arg = "values", wide = FALSE) {
+  if (inherits(values, c("zuroar", "zuroar64"))) {
+    return(check_bitmap_values(values, wide))
+  }
   if (wide && is.character(values)) {
     # Canonical decimal text; the C side checks each string.
     return(as.vector(values))
@@ -35,10 +38,42 @@ check_values <- function(values, arg = "values", wide = FALSE) {
       )
     )
   }
+  if (is.object(values)) {
+    # A class gives the numbers a meaning a set of whole numbers does not
+    # keep: an integer64 stores 64-bit integers in a double's bits, so
+    # stripping its class would read NA as 0 (#34), and a Date or a
+    # difftime would lose its unit.
+    zro_abort(
+      "zuroar_error_value",
+      sprintf(
+        "`%s` is %s, not a plain number vector; %s.",
+        arg,
+        class(values)[[1]],
+        if (inherits(values, "integer64")) {
+          "use as.character() for the exact values, and roar64() for those above 2^32 - 1"
+        } else {
+          "use unclass() or as.double() for its numbers"
+        }
+      )
+    )
+  }
   if (!is.null(attributes(values))) {
     values <- as.vector(values)
   }
   values
+}
+
+# A bitmap given as values is read as its values, region by region, with
+# no plain vector in between (#35). Its width must match, as for two
+# bitmaps in one operation; a zuroar64 crosses as exact text.
+check_bitmap_values <- function(values, wide) {
+  if (is64(values) != wide) {
+    zro_abort(
+      "zuroar_error_unsupported",
+      "Cannot mix a zuroar and a zuroar64 bitmap in one operation; promote the 32-bit one with roar64()."
+    )
+  }
+  if (wide) as.character(values) else values
 }
 
 check_scalar_value <- function(x, arg) {

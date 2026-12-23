@@ -26,6 +26,7 @@ SEXP zro_sum(SEXP a0);
 SEXP zro_test_dataptr(SEXP a0);
 SEXP zro_test_state(SEXP a0);
 SEXP zro_test_unserialize(SEXP a0);
+SEXP zro_test_reads(void);
 
 /* zro_algebra.c */
 SEXP zro_binop(SEXP a0, SEXP a1, SEXP a2);

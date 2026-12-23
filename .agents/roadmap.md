@@ -39,7 +39,7 @@ methods and bindings reach the bitmap through `zro_get()`.
 | 8 | [README, article and benchmarks](#stage-8--readme-article-and-benchmarks) | quick | [#9](https://github.com/pedrobtz/zuroar/issues/9) | [#27](https://github.com/pedrobtz/zuroar/pull/27) | 2026-11-07 |
 | 9 | [Full CI](#stage-9--full-ci) | full | [#10](https://github.com/pedrobtz/zuroar/issues/10) | [#29](https://github.com/pedrobtz/zuroar/pull/29) | 2026-11-07 |
 | 10 | [v0.1.0 readiness](#stage-10--v010-readiness) | full | [#11](https://github.com/pedrobtz/zuroar/issues/11) | [#30](https://github.com/pedrobtz/zuroar/pull/30) | 2026-11-07 |
-| 11 | [Review](#stage-11--review) | full | [#21](https://github.com/pedrobtz/zuroar/issues/21) | | |
+| 11 | [Review](#stage-11--review) | full | [#21](https://github.com/pedrobtz/zuroar/issues/21) | [#78](https://github.com/pedrobtz/zuroar/pull/78) | 2026-12-23 |
 
 ## Stage 0 — Package identity
 
@@ -528,6 +528,12 @@ twice and only the submission itself is left.
   and `v0.1.0` reads 100%.
 
 **Design.** §11.
+
+**Deviation (2026-12-23).** The refusal of a 64-bit range that adds more
+than 2^40 values is tested at 2^40 + 1 values, but the largest allowed
+range, 2^40 values, is no longer built: it took 11 s and 1.26 GB on
+every leg, valgrind and ASan included (#43, design §8). An off-by-one
+that refused 2^40 values would pass; one that allowed 2^40 + 1 would not.
 
 ## After 0.1.0
 

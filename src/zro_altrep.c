@@ -32,6 +32,11 @@ typedef struct {
 
 static R_altrep_class_t zro_class;
 
+/* Values read through Elt and Get_region since the package loaded. Only
+ * the tests read it (zro_test_reads()), to prove that an operation the
+ * design calls free, such as anyNA(), never visits the set. */
+static double zro_reads = 0;
+
 /* --- Lifetime ----------------------------------------------------------- */
 
 static void zro_finalize(SEXP ptr) {
@@ -126,6 +131,7 @@ static R_xlen_t zro_alt_get_region(SEXP x, R_xlen_t i, R_xlen_t n,
     done += got;
   }
   b->rank += (uint64_t)done;
+  zro_reads += (double)done;
   return done;
 }
 
@@ -196,8 +202,14 @@ static SEXP zro_alt_duplicate(SEXP x, Rboolean deep) {
 
 /* x[i] for the positions `indx`, which R has already made positive and
  * 1-based (negative and logical subscripts are resolved before this is
- * called). A contiguous run of positions is one intersection with a
- * range; any other index selects each position (design §6.6). */
+ * called). Only C code that bypasses dispatch gets here (.subset(),
+ * unclass(x)[i]); `[.zuroar` handles x[i] in R. R gives the result the
+ * names subset by the same index, so the result must have one value per
+ * position in the same order: a bitmap does only when the positions are
+ * strictly increasing, and any other index is refused (#33). They are
+ * compared as doubles, which are exact for every position, so a position
+ * past 2^32 cannot wrap. A contiguous run of positions is one
+ * intersection with a range; any other index selects each position. */
 static SEXP zro_alt_extract_subset(SEXP x, SEXP indx, SEXP call) {
   (void)call;
   const roaring_bitmap_t *r = zro_get(x);
@@ -205,6 +217,7 @@ static SEXP zro_alt_extract_subset(SEXP x, SEXP indx, SEXP call) {
   R_xlen_t n = XLENGTH(indx);
   uint32_t *pos = (uint32_t *)R_alloc(n > 0 ? (size_t)n : 1, sizeof(uint32_t));
   bool contiguous = true;
+  double prev = 0;
   for (R_xlen_t k = 0; k < n; k++) {
     double p;
     if (TYPEOF(indx) == INTSXP) {
@@ -225,8 +238,16 @@ static SEXP zro_alt_extract_subset(SEXP x, SEXP indx, SEXP call) {
                 "bitmap.",
                 p, (double)card);
     }
+    if (k > 0 && !(p > prev)) {
+      zro_abort("zuroar_error_unsupported",
+                "Positions %.0f and %.0f are not increasing; a bitmap "
+                "subset without dispatch keeps the order of a set. Use "
+                "x[i], or as.double(x)[i] for the values in that order.",
+                prev, p);
+    }
+    if (k > 0 && p != prev + 1) contiguous = false;
+    prev = p;
     pos[k] = (uint32_t)(p - 1);
-    if (k > 0 && pos[k] != pos[k - 1] + 1) contiguous = false;
   }
 
   SEXP out = PROTECT(zro_shell());
@@ -332,6 +353,8 @@ SEXP zro_test_state(SEXP x) { return zro_alt_serialized_state(x); }
 SEXP zro_test_unserialize(SEXP state) {
   return zro_alt_unserialize(R_NilValue, state);
 }
+
+SEXP zro_test_reads(void) { return Rf_ScalarReal(zro_reads); }
 
 /* --- Registration ------------------------------------------------------- */
 

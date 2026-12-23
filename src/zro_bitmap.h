@@ -34,5 +34,6 @@ void zro_init_altrep(DllInfo *dll);
  * that is NA, negative, fractional or above 2^32 - 1. No CRoaring state
  * may be held while it runs. */
 void zro_values_u32(SEXP v, uint32_t *out);
+void zro_check_region(R_xlen_t got, R_xlen_t left, R_xlen_t chunk);
 
 #endif /* ZRO_BITMAP_H */

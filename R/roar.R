@@ -11,8 +11,11 @@
 #' its values back.
 #'
 #' @param values Whole numbers from 0 to 2^32 - 1, as an integer or double
-#'   vector. `NA`, negative and fractional values are errors. A logical
-#'   vector is an error too: use [which()] to turn one into positions.
+#'   vector, or a bitmap, whose values are read without expanding it. `NA`,
+#'   negative and fractional values are errors. A logical vector is an
+#'   error too: use [which()] to turn one into positions. So is a number
+#'   with a class, such as a `Date` or a bit64 `integer64`: use
+#'   [unclass()], or [as.character()] and [roar64()] for an `integer64`.
 #' @param optimize If `TRUE`, the default, use run-length containers where
 #'   they are smaller, and release spare capacity.
 #' @param from,to The first and last values of the range, both included.
@@ -108,8 +111,8 @@ change <- function(x, values, from, to, add, no_values) {
 #' every value of `x`.
 #'
 #' @inheritParams roar_add
-#' @param values Whole numbers from 0 to 2^32 - 1; for a `zuroar64`,
-#'   decimal text or doubles below 2^53.
+#' @param values Whole numbers from 0 to 2^32 - 1, or a bitmap of the same
+#'   width; for a `zuroar64`, decimal text or doubles below 2^53.
 #' @return A logical vector as long as `values`.
 #' @export
 #' @examples

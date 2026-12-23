@@ -36,34 +36,61 @@ NORET void zro_abort(const char *cls, const char *fmt, ...) {
 
 #define ZRO_DOMAIN "must be whole numbers from 0 to 4294967295"
 
+/* Values are read a region at a time (INTEGER_GET_REGION()), never through
+ * a data pointer, so an ALTREP input such as a bitmap or a compact
+ * sequence is not expanded on the way (#35). */
+#define ZRO_READ_CHUNK 1024
+
+/* A region read must return every value asked for; an ALTREP class whose
+ * Get_region stops short would leave the buffer partly unset. */
+void zro_check_region(R_xlen_t got, R_xlen_t left, R_xlen_t chunk) {
+  if (got != (left < chunk ? left : chunk)) {
+    zro_abort("zuroar_error_value", "Could not read every value of the input.");
+  }
+}
+
 void zro_values_u32(SEXP v, uint32_t *out) {
   R_xlen_t n = XLENGTH(v);
   if (TYPEOF(v) == INTSXP) {
-    const int *p = INTEGER(v);
-    for (R_xlen_t i = 0; i < n; i++) {
-      if (p[i] == NA_INTEGER) {
-        zro_abort("zuroar_error_value", "Element %.0f is NA; values " ZRO_DOMAIN ".",
-                  (double)(i + 1));
+    int p[ZRO_READ_CHUNK];
+    for (R_xlen_t at = 0; at < n; at += ZRO_READ_CHUNK) {
+      R_xlen_t got = INTEGER_GET_REGION(v, at, ZRO_READ_CHUNK, p);
+      zro_check_region(got, n - at, ZRO_READ_CHUNK);
+      for (R_xlen_t k = 0; k < got; k++) {
+        R_xlen_t i = at + k;
+        if (p[k] == NA_INTEGER) {
+          zro_abort("zuroar_error_value",
+                    "Element %.0f is NA; values " ZRO_DOMAIN ".",
+                    (double)(i + 1));
+        }
+        if (p[k] < 0) {
+          zro_abort("zuroar_error_value",
+                    "Element %.0f is %d; values " ZRO_DOMAIN ".",
+                    (double)(i + 1), p[k]);
+        }
+        out[i] = (uint32_t)p[k];
       }
-      if (p[i] < 0) {
-        zro_abort("zuroar_error_value", "Element %.0f is %d; values " ZRO_DOMAIN ".",
-                  (double)(i + 1), p[i]);
-      }
-      out[i] = (uint32_t)p[i];
     }
   } else if (TYPEOF(v) == REALSXP) {
-    const double *p = REAL(v);
-    for (R_xlen_t i = 0; i < n; i++) {
-      double d = p[i];
-      if (ISNAN(d)) {
-        zro_abort("zuroar_error_value", "Element %.0f is NA; values " ZRO_DOMAIN ".",
-                  (double)(i + 1));
+    double p[ZRO_READ_CHUNK];
+    for (R_xlen_t at = 0; at < n; at += ZRO_READ_CHUNK) {
+      R_xlen_t got = REAL_GET_REGION(v, at, ZRO_READ_CHUNK, p);
+      zro_check_region(got, n - at, ZRO_READ_CHUNK);
+      for (R_xlen_t k = 0; k < got; k++) {
+        R_xlen_t i = at + k;
+        double d = p[k];
+        if (ISNAN(d)) {
+          zro_abort("zuroar_error_value",
+                    "Element %.0f is NA; values " ZRO_DOMAIN ".",
+                    (double)(i + 1));
+        }
+        if (!(d >= 0 && d <= ZRO_U32_MAX && d == floor(d))) {
+          zro_abort("zuroar_error_value",
+                    "Element %.0f is %.17g; values " ZRO_DOMAIN ".",
+                    (double)(i + 1), d);
+        }
+        out[i] = (uint32_t)d;
       }
-      if (!(d >= 0 && d <= ZRO_U32_MAX && d == floor(d))) {
-        zro_abort("zuroar_error_value", "Element %.0f is %.17g; values " ZRO_DOMAIN ".",
-                  (double)(i + 1), d);
-      }
-      out[i] = (uint32_t)d;
     }
   } else {
     zro_abort("zuroar_error_value", "Values " ZRO_DOMAIN ".");

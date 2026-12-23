@@ -177,7 +177,24 @@ test_that("a range too large for memory is refused, not attempted", {
     class = "zuroar_error_memory"
   )
   expect_error(roar_flip(roar64(), "0", top), class = "zuroar_error_memory")
-  expect_identical(roar64_length(roar64_range("0", 2^40 - 1)), "1099511627776")
+  # The refusal boundary: a range adding 2^40 + 1 values is refused on
+  # every path that adds one, and allocates nothing (#43). Building the
+  # largest allowed range, 2^40 values, takes 2^24 containers and over
+  # 1 GB, so the exact text above 2^32 is checked on a 2^33-value range.
+  for (to in list(2^40, "1099511627776")) {
+    expect_error(roar64_range("0", to), class = "zuroar_error_memory")
+    expect_error(
+      roar_add(roar64(), from = 0, to = to),
+      class = "zuroar_error_memory"
+    )
+    expect_error(roar_flip(roar64(), 0, to), class = "zuroar_error_memory")
+  }
+  expect_error(roar64_range(1, 2^40 + 1), class = "zuroar_error_memory")
+  expect_identical(roar64_length(roar64_range("0", 2^33 - 1)), "8589934592")
+  expect_identical(
+    roar64_length(roar64_range("4294967296", 2^33 + 2^32 - 1)),
+    "8589934592"
+  )
   # Removing and counting allocate nothing, so they take any range.
   expect_identical(
     length(roar_remove(roar64(c(1, 2)), from = "0", to = top)),
@@ -296,7 +313,7 @@ test_that("64-bit truncation and corruption are zuroar_error_format", {
     # where the bucket and container headers are, and 100 in between:
     # every cut there took 2.6 hours under gctorture at step 20. The fuzz
     # target covers arbitrary cuts.
-    cuts <- seq_len(length(b) - 1) - 1
+    cuts <- 0:(length(b) - 1)
     if (length(b) > 400) {
       inner <- cuts[cuts >= 150 & cuts < length(b) - 150]
       cuts <- sort(c(
@@ -304,6 +321,8 @@ test_that("64-bit truncation and corruption are zuroar_error_format", {
         sample(inner, 100)
       ))
     }
+    # The cut that drops only the last byte is always among them (#39).
+    expect_equal(max(cuts), length(b) - 1, label = name)
     for (n in cuts) {
       expect_error(
         roar64_unserialize(b[seq_len(n)]),
@@ -324,8 +343,7 @@ test_that("64-bit truncation and corruption are zuroar_error_format", {
   huge_count <- small
   huge_count[1:8] <- as.raw(255)
   expect_error(roar64_unserialize(huge_count), class = "zuroar_error_format")
-  # Two buckets with the same high key, out of order.
-  high <- fixture_bytes("high", "java64")
+  # Buckets out of order or repeated: test-review.R (#40).
   expect_error(roar64_unserialize(raw()), class = "zuroar_error_format")
   expect_error(roar64_unserialize("x"), class = "zuroar_error_format")
 })

@@ -50,3 +50,25 @@
   copy-on-write.
 * A README, the Get started article and a benchmarks article that measures
   time and memory against base R and the bit package.
+
+## Fixes from the pre-release review
+
+* `roar64(x, optimize = FALSE)` of a 32-bit bitmap no longer crashes R
+  when the result is read (#31).
+* A bitmap is accepted wherever values are taken: `roar(y)`,
+  `roar_add(x, y)`, `roar_contains(x, y)` and the rest read its values
+  without expanding it. Values of every kind are read by region, never
+  through a data pointer (#35).
+* A number with a class, such as a bit64 `integer64` or a `Date`, is a
+  `zuroar_error_value` instead of having its class stripped;
+  `roar(bit64::NA_integer64_)` used to give `{0}` (#34).
+* `%in%` and `match()` on a `zuroar64` are errors on every R version,
+  `zuroar_error_unsupported` naming `roar_contains()` where R consults
+  `mtfrm()`; on R 4.6 they used to compare printed text and miss values
+  such as 100000 (#76).
+* `anyNA()` on a bitmap is `FALSE` without reading a value (#38).
+* C code that subsets a bitmap without dispatch, such as `.subset(x, i)`,
+  gets an error for positions that are not strictly increasing, instead
+  of a bitmap whose names no longer match its values (#33).
+* `?zuroar-index` says that reordering the rows of a data frame with a
+  bitmap column does not keep the column aligned (#32).
