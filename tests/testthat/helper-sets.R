@@ -91,7 +91,39 @@ gen_values64 <- function() {
   )
 }
 
-text64 <- function(v) sprintf("%.0f", sort(unique(v)))
+# The decimal text of whole doubles below 2^53, through bit64's C int64
+# conversion and formatting, not sprintf("%.0f"): R's Windows formatter
+# works in long double, a plain double on Windows arm64, and there writes
+# some values in [2^52, 2^53) one too high (#80). Without bit64, exact
+# digit-by-digit division, which no double rounding can touch.
+text64 <- function(v) {
+  v <- sort(unique(v))
+  if (requireNamespace("bit64", quietly = TRUE)) {
+    return(as.character(bit64::as.integer64(v)))
+  }
+  vapply(
+    v,
+    function(x) {
+      digits <- integer()
+      repeat {
+        q <- floor(x / 10)
+        r <- x - q * 10
+        if (r < 0) {
+          q <- q - 1
+          r <- r + 10
+        } else if (r >= 10) {
+          q <- q + 1
+          r <- r - 10
+        }
+        digits <- c(r, digits)
+        x <- q
+        if (x == 0) break
+      }
+      paste(digits, collapse = "")
+    },
+    ""
+  )
+}
 
 # The 64-bit fixture sets, built through zuroar's own API from sets64.txt:
 # single values and range ends as text, stepped pieces (all below 2^53)

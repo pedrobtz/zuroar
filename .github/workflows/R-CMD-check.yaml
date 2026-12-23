@@ -33,10 +33,13 @@ jobs:
       # arm64 sum() bug of Stage 4 was a long double one (Stage 10).
       nold: true
       # The shared default plus Windows R-devel, the combination CRAN's own
-      # Windows R-devel check runs. Full profile only.
+      # Windows R-devel check runs, plus Windows arm64, which r-universe
+      # builds: only there is long double a plain double, so R's formatter
+      # loses the last bits of large doubles (#80). Full profile only.
       runners: |
         [{"os": "macos-latest", "r": "release"},
          {"os": "windows-latest", "r": "release"},
          {"os": "windows-latest", "r": "devel"},
+         {"os": "windows-11-arm", "r": "release"},
          {"os": "ubuntu-latest", "r": "release"},
          {"os": "ubuntu-latest", "r": "oldrel-1"}]

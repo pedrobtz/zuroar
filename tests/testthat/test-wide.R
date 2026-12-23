@@ -203,11 +203,44 @@ test_that("a range too large for memory is refused, not attempted", {
   expect_identical(roar_count(roar64(c(1, top)), "0", top), 2)
 })
 
+test_that("double range ends between 2^52 and 2^53 are exact (#80)", {
+  # Each end is a sum of powers of two, so the double is exact, and the
+  # expected text is written out: no formatter stands between them.
+  r <- roar64_range(2^52 + 1, 2^52 + 3)
+  expect_identical(
+    as.character(r),
+    c("4503599627370497", "4503599627370498", "4503599627370499")
+  )
+  top <- roar64_range(2^53 - 2, 2^53 - 1)
+  expect_identical(as.character(top), c("9007199254740990", "9007199254740991"))
+  # 4517236603617279 is the value r-universe's Windows arm64 build wrote
+  # as ...280. Both terms are whole and the sum is below 2^53, so exact.
+  odd <- 2^52 + 13636976246783
+  expect_identical(as.character(roar64_range(odd, odd)), "4517236603617279")
+  x <- roar64(c(odd - 1, odd, odd + 1))
+  expect_identical(roar_count(x, odd, odd), 1)
+  expect_true(roar_contains_range(x, odd, odd + 1))
+  expect_identical(
+    as.character(roar_remove(x, from = odd, to = odd)),
+    c("4517236603617278", "4517236603617280")
+  )
+  expect_identical(
+    as.character(roar_flip(roar64(), 2^52 + 1, 2^52 + 2)),
+    c("4503599627370497", "4503599627370498")
+  )
+  # The split at 10^8 carries both ways, and small ends keep no padding.
+  expect_identical(
+    as.character(roar64_range(99999999, 100000001)),
+    c("99999999", "100000000", "100000001")
+  )
+  expect_identical(as.character(roar64_range(0, 1)), c("0", "1"))
+})
+
 test_that("positions, head() and tail() work on 64 bits", {
   withr::local_seed(62)
   s <- sort(unique(gen_values64()$mixed))
   x <- roar64(s)
-  t <- sprintf("%.0f", s)
+  t <- text64(s)
   expect_identical(as.character(x[2:10]), t[2:10])
   expect_identical(as.character(x[-1]), t[-1])
   expect_identical(as.character(x[c(TRUE, FALSE)]), t[c(TRUE, FALSE)])
