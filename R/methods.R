@@ -6,7 +6,7 @@
 #' smallest value; `x[i]` is a bitmap of the values at positions `i`;
 #' `head()` and `tail()` return bitmaps; `v %in% x` and `match(v, x)` work
 #' by expanding `x` into a double vector first, so [roar_contains()] is
-#' the fast membership test. `sum()` adds the values in one pass. `min()`, `max()` and
+#' the fast membership test. `anyNA()` is `FALSE` without reading a value. `sum()` adds the values in one pass. `min()`, `max()` and
 #' `range()` read the ends without expanding the bitmap; an empty bitmap
 #' has none, so they are errors there. `as.double()` returns every value
 #' exactly. `as.integer()` does too, and is an error when a value is above
@@ -18,7 +18,9 @@
 #' `range()` return decimal text, `as.double()` is an error when a value is
 #' at or above 2^53, and `length()` is an error above 2^53. It is an external
 #' pointer, not a vector, so it does not survive [saveRDS()], and `%in%`,
-#' `match()`, `sum()` and data-frame columns are not available for it.
+#' `match()`, `sum()` and data-frame columns are not available for it:
+#' `%in%` and `match()` are `zuroar_error_unsupported` errors, so use
+#' [roar_contains()].
 #'
 #' The values are read from the compressed form on demand and never
 #' expanded behind your back: an operation that needs them as a plain
@@ -79,6 +81,29 @@ as.data.frame.zuroar <- function(
 #' @export
 mtfrm.zuroar <- function(x) {
   as.double(x)
+}
+
+# A zuroar64 is not a vector, but base match() still reaches mtfrm() for
+# it, whose default as.character() gives exact text that a probe such as
+# 100000 ("1e+05") would miss: a wrong answer, not an error. So match()
+# and %in% refuse it and name the exact test (#64).
+#' @rdname zuroar-vector
+#' @export
+mtfrm.zuroar64 <- function(x) {
+  zro_abort(
+    "zuroar_error_unsupported",
+    "match() and %in% are not defined for a zuroar64 bitmap; use roar_contains()."
+  )
+}
+
+# anyNA() on a classed vector calls is.na() and scans the result, so the
+# ALTREP No_NA hint is never consulted for a bitmap (#38). A bitmap holds
+# no NA by construction.
+#' @rdname zuroar-vector
+#' @param recursive Ignored: a bitmap is never a list.
+#' @export
+anyNA.zuroar <- function(x, recursive = FALSE) {
+  FALSE
 }
 
 #' @rdname zuroar-vector

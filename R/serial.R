@@ -88,17 +88,20 @@ unserialize_bytes <- function(bytes, trailing, default, wide) {
 #' `roar_serial_config()` returns, for `mirai::daemons(serial = )`, is
 #' needed for the 64-bit class, which is an external pointer; it is
 #' harmless for 32-bit bitmaps, and only the bitmaps actually sent are
-#' serialised.
+#' serialised. Pass it as `mirai::daemons(2, serial = roar_serial_config())`.
 #'
-#' @return A serialisation configuration from `mirai::serial_config()`.
+#' @return A serialisation configuration from `mirai::serial_config()`: a
+#'   list whose first element is the classes it handles, `"zuroar"` and
+#'   `"zuroar64"`, followed by their writers and readers. It is an error of
+#'   class `zuroar_error` when `mirai` is not installed.
 #' @export
 #' @examples
 #' if (requireNamespace("mirai", quietly = TRUE)) {
 #'   cfg <- roar_serial_config()
-#'   # mirai::daemons(2, serial = cfg)
+#'   cfg[[1]]
 #' }
 roar_serial_config <- function() {
-  if (!requireNamespace("mirai", quietly = TRUE)) {
+  if (!has_mirai()) {
     zro_abort(
       "zuroar_error",
       "roar_serial_config() needs the mirai package (>= 2.3.0); install it with install.packages(\"mirai\")."
@@ -109,4 +112,10 @@ roar_serial_config <- function() {
     list(roar_serialize, roar_serialize),
     list(roar_unserialize, roar64_unserialize)
   )
+}
+
+# Whether mirai can be loaded; a function of its own so the tests can
+# take the branch where it cannot (#44).
+has_mirai <- function() {
+  requireNamespace("mirai", quietly = TRUE)
 }

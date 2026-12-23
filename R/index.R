@@ -17,6 +17,18 @@
 #' [roar_contains()] and [roar_rank()] answer the same questions without
 #' visiting the set.
 #'
+#' Because order and repetition in `i` are ignored, a bitmap column keeps a
+#' data frame's rows aligned only under subsets that keep the row order, such
+#' as a logical filter or increasing positions. Reordering or repeating rows,
+#' as `df[order(df$id), ]` or `df[c(1, 1), ]` do, leaves the column holding
+#' the set of the selected values, not one value per row; convert the column
+#' with [as.double()] first.
+#'
+#' C code that subsets without dispatch, such as [.subset()] or
+#' `unclass(x)[i]`, gets a bitmap for strictly increasing positions and a
+#' `zuroar_error_unsupported` error otherwise, so that names subset by the
+#' same index stay with their values.
+#'
 #' Some vector operations have no meaning for a set and are
 #' `zuroar_error_unsupported` errors: `x[i] <- v` and `x[[k]] <- v` (use
 #' [roar_add()] and [roar_remove()]), `rev(x)` and

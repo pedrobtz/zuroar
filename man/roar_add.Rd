@@ -13,8 +13,11 @@ roar_remove(x, values, from, to)
 \item{x}{A bitmap.}
 
 \item{values}{Whole numbers from 0 to 2^32 - 1, as an integer or double
-vector. \code{NA}, negative and fractional values are errors. A logical
-vector is an error too: use \code{\link[=which]{which()}} to turn one into positions.}
+vector, or a bitmap, whose values are read without expanding it. \code{NA},
+negative and fractional values are errors. A logical vector is an
+error too: use \code{\link[=which]{which()}} to turn one into positions. So is a number
+with a class, such as a \code{Date} or a bit64 \code{integer64}: use
+\code{\link[=unclass]{unclass()}}, or \code{\link[=as.character]{as.character()}} and \code{\link[=roar64]{roar64()}} for an \code{integer64}.}
 
 \item{from, to}{Instead of \code{values}, the first and last values of a
 range, both included.}

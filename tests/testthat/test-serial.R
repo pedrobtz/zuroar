@@ -58,7 +58,9 @@ test_that("roar_serialize() writes the bytes pyroaring and Java write", {
 test_that("truncation at every byte is a zuroar_error_format", {
   for (name in c("small", "boundaries", "mixed", "runs")) {
     b <- fixture_bytes(name, "java")
-    for (n in seq_len(length(b) - 1) - 1) {
+    # Every cut, from nothing to the bitmap missing only its last byte
+    # (#39).
+    for (n in 0:(length(b) - 1)) {
       expect_error(
         roar_unserialize(b[seq_len(n)]),
         class = "zuroar_error_format",

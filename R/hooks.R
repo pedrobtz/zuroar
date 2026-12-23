@@ -6,3 +6,4 @@
 test_dataptr <- function(x) .Call(zro_test_dataptr, x)
 test_state <- function(x) .Call(zro_test_state, x)
 test_unserialize <- function(state) .Call(zro_test_unserialize, state)
+test_reads <- function() .Call(zro_test_reads)

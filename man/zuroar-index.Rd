@@ -100,6 +100,18 @@ R's rules for a negative \code{n}. \code{sort()} and \code{unique()} return \cod
 \code{\link[=roar_contains]{roar_contains()}} and \code{\link[=roar_rank]{roar_rank()}} answer the same questions without
 visiting the set.
 
+Because order and repetition in \code{i} are ignored, a bitmap column keeps a
+data frame's rows aligned only under subsets that keep the row order, such
+as a logical filter or increasing positions. Reordering or repeating rows,
+as \code{df[order(df$id), ]} or \code{df[c(1, 1), ]} do, leaves the column holding
+the set of the selected values, not one value per row; convert the column
+with \code{\link[=as.double]{as.double()}} first.
+
+C code that subsets without dispatch, such as \code{\link[=.subset]{.subset()}} or
+\code{unclass(x)[i]}, gets a bitmap for strictly increasing positions and a
+\code{zuroar_error_unsupported} error otherwise, so that names subset by the
+same index stay with their values.
+
 Some vector operations have no meaning for a set and are
 \code{zuroar_error_unsupported} errors: \code{x[i] <- v} and \code{x[[k]] <- v} (use
 \code{\link[=roar_add]{roar_add()}} and \code{\link[=roar_remove]{roar_remove()}}), \code{rev(x)} and

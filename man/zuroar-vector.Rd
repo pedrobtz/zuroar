@@ -4,6 +4,8 @@
 \alias{zuroar-vector}
 \alias{as.data.frame.zuroar}
 \alias{mtfrm.zuroar}
+\alias{mtfrm.zuroar64}
+\alias{anyNA.zuroar}
 \alias{Summary.zuroar}
 \alias{as.double.zuroar}
 \alias{as.numeric.zuroar}
@@ -30,6 +32,10 @@
 )
 
 \method{mtfrm}{zuroar}(x)
+
+\method{mtfrm}{zuroar64}(x)
+
+\method{anyNA}{zuroar}(x, recursive = FALSE)
 
 \method{Summary}{zuroar}(..., na.rm = FALSE)
 
@@ -69,6 +75,8 @@
 \item{...}{For \code{Summary}, further arguments, which must be absent. For
 the others, ignored or passed on.}
 
+\item{recursive}{Ignored: a bitmap is never a list.}
+
 \item{na.rm}{Ignored: a bitmap holds no \code{NA}.}
 
 \item{n}{For \code{format()} and \code{print()}, how many values to show.}
@@ -87,7 +95,7 @@ to R: \code{length()} is the number of values, an integer, or a double above
 smallest value; \code{x[i]} is a bitmap of the values at positions \code{i};
 \code{head()} and \code{tail()} return bitmaps; \code{v \%in\% x} and \code{match(v, x)} work
 by expanding \code{x} into a double vector first, so \code{\link[=roar_contains]{roar_contains()}} is
-the fast membership test. \code{sum()} adds the values in one pass. \code{min()}, \code{max()} and
+the fast membership test. \code{anyNA()} is \code{FALSE} without reading a value. \code{sum()} adds the values in one pass. \code{min()}, \code{max()} and
 \code{range()} read the ends without expanding the bitmap; an empty bitmap
 has none, so they are errors there. \code{as.double()} returns every value
 exactly. \code{as.integer()} does too, and is an error when a value is above
@@ -100,7 +108,9 @@ A \code{zuroar64} has the same methods (see \code{\link[=roar64]{roar64()}}): \c
 \code{range()} return decimal text, \code{as.double()} is an error when a value is
 at or above 2^53, and \code{length()} is an error above 2^53. It is an external
 pointer, not a vector, so it does not survive \code{\link[=saveRDS]{saveRDS()}}, and \code{\%in\%},
-\code{match()}, \code{sum()} and data-frame columns are not available for it.
+\code{match()}, \code{sum()} and data-frame columns are not available for it:
+\code{\%in\%} and \code{match()} are \code{zuroar_error_unsupported} errors, so use
+\code{\link[=roar_contains]{roar_contains()}}.
 
 The values are read from the compressed form on demand and never
 expanded behind your back: an operation that needs them as a plain
