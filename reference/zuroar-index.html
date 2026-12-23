@@ -171,6 +171,16 @@ R's rules for a negative <code>n</code>. <code><a href="https://rdrr.io/r/base/s
 <p><code>v %in% x</code> and <code>match(v, x)</code> work, visiting every value of <code>x</code>;
 <code><a href="roar_contains.html">roar_contains()</a></code> and <code><a href="roar_rank.html">roar_rank()</a></code> answer the same questions without
 visiting the set.</p>
+<p>Because order and repetition in <code>i</code> are ignored, a bitmap column keeps a
+data frame's rows aligned only under subsets that keep the row order, such
+as a logical filter or increasing positions. Reordering or repeating rows,
+as <code>df[order(df$id), ]</code> or <code>df[c(1, 1), ]</code> do, leaves the column holding
+the set of the selected values, not one value per row; convert the column
+with <code><a href="https://rdrr.io/r/base/double.html" class="external-link">as.double()</a></code> first.</p>
+<p>C code that subsets without dispatch, such as <code><a href="https://rdrr.io/r/base/base-internal.html" class="external-link">.subset()</a></code> or
+<code>unclass(x)[i]</code>, gets a bitmap for strictly increasing positions and a
+<code>zuroar_error_unsupported</code> error otherwise, so that names subset by the
+same index stay with their values.</p>
 <p>Some vector operations have no meaning for a set and are
 <code>zuroar_error_unsupported</code> errors: <code>x[i] &lt;- v</code> and <code>x[[k]] &lt;- v</code> (use
 <code><a href="roar_add.html">roar_add()</a></code> and <code><a href="roar_add.html">roar_remove()</a></code>), <code>rev(x)</code> and

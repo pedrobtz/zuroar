@@ -9,8 +9,9 @@ of the values at positions `i`;
 [`tail()`](https://rdrr.io/r/utils/head.html) return bitmaps; `v %in% x`
 and `match(v, x)` work by expanding `x` into a double vector first, so
 [`roar_contains()`](https://pedrobtz.github.io/zuroar/reference/roar_contains.md)
-is the fast membership test. [`sum()`](https://rdrr.io/r/base/sum.html)
-adds the values in one pass.
+is the fast membership test. [`anyNA()`](https://rdrr.io/r/base/NA.html)
+is `FALSE` without reading a value.
+[`sum()`](https://rdrr.io/r/base/sum.html) adds the values in one pass.
 [`min()`](https://rdrr.io/r/base/Extremes.html),
 [`max()`](https://rdrr.io/r/base/Extremes.html) and
 [`range()`](https://rdrr.io/r/base/range.html) read the ends without
@@ -39,6 +40,12 @@ as.data.frame(
 
 # S3 method for class 'zuroar'
 mtfrm(x)
+
+# S3 method for class 'zuroar64'
+mtfrm(x)
+
+# S3 method for class 'zuroar'
+anyNA(x, recursive = FALSE)
 
 # S3 method for class 'zuroar'
 Summary(..., na.rm = FALSE)
@@ -102,6 +109,10 @@ print(x, n = 10, ...)
   For `Summary`, further arguments, which must be absent. For the
   others, ignored or passed on.
 
+- recursive:
+
+  Ignored: a bitmap is never a list.
+
 - na.rm:
 
   Ignored: a bitmap holds no `NA`.
@@ -140,7 +151,10 @@ It is an external pointer, not a vector, so it does not survive
 [`saveRDS()`](https://rdrr.io/r/base/readRDS.html), and `%in%`,
 [`match()`](https://rdrr.io/r/base/match.html),
 [`sum()`](https://rdrr.io/r/base/sum.html) and data-frame columns are
-not available for it.
+not available for it: `%in%` and
+[`match()`](https://rdrr.io/r/base/match.html) are
+`zuroar_error_unsupported` errors, so use
+[`roar_contains()`](https://pedrobtz.github.io/zuroar/reference/roar_contains.md).
 
 The values are read from the compressed form on demand and never
 expanded behind your back: an operation that needs them as a plain

@@ -5,7 +5,7 @@ to R: length() is the number of values, an integer, or a double above
 smallest value; x[i] is a bitmap of the values at positions i;
 head() and tail() return bitmaps; v %in% x and match(v, x) work
 by expanding x into a double vector first, so roar_contains() is
-the fast membership test. sum() adds the values in one pass. min(), max() and
+the fast membership test. anyNA() is FALSE without reading a value. sum() adds the values in one pass. min(), max() and
 range() read the ends without expanding the bitmap; an empty bitmap
 has none, so they are errors there. as.double() returns every value
 exactly. as.integer() does too, and is an error when a value is above
@@ -17,7 +17,7 @@ to R: length() is the number of values, an integer, or a double above
 smallest value; x[i] is a bitmap of the values at positions i;
 head() and tail() return bitmaps; v %in% x and match(v, x) work
 by expanding x into a double vector first, so roar_contains() is
-the fast membership test. sum() adds the values in one pass. min(), max() and
+the fast membership test. anyNA() is FALSE without reading a value. sum() adds the values in one pass. min(), max() and
 range() read the ends without expanding the bitmap; an empty bitmap
 has none, so they are errors there. as.double() returns every value
 exactly. as.integer() does too, and is an error when a value is above
@@ -69,7 +69,7 @@ to R: <code><a href="https://rdrr.io/r/base/length.html" class="external-link">l
 smallest value; <code>x[i]</code> is a bitmap of the values at positions <code>i</code>;
 <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">head()</a></code> and <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail()</a></code> return bitmaps; <code>v %in% x</code> and <code>match(v, x)</code> work
 by expanding <code>x</code> into a double vector first, so <code><a href="roar_contains.html">roar_contains()</a></code> is
-the fast membership test. <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> adds the values in one pass. <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min()</a></code>, <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max()</a></code> and
+the fast membership test. <code><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA()</a></code> is <code>FALSE</code> without reading a value. <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> adds the values in one pass. <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min()</a></code>, <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max()</a></code> and
 <code><a href="https://rdrr.io/r/base/range.html" class="external-link">range()</a></code> read the ends without expanding the bitmap; an empty bitmap
 has none, so they are errors there. <code><a href="https://rdrr.io/r/base/double.html" class="external-link">as.double()</a></code> returns every value
 exactly. <code><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer()</a></code> does too, and is an error when a value is above
@@ -91,6 +91,12 @@ another R process on its own. <code><a href="https://rdrr.io/r/base/character.ht
 <span></span>
 <span><span class="co"># S3 method for class 'zuroar'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mtfrm.html" class="external-link">mtfrm</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'zuroar64'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mtfrm.html" class="external-link">mtfrm</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'zuroar'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">x</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'zuroar'</span></span>
 <span><span class="fu">Summary</span><span class="op">(</span><span class="va">...</span>, na.rm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -155,6 +161,10 @@ another R process on its own. <code><a href="https://rdrr.io/r/base/character.ht
 the others, ignored or passed on.</p></dd>
 
 
+<dt id="arg-recursive">recursive<a class="anchor" aria-label="anchor" href="#arg-recursive"></a></dt>
+<dd><p>Ignored: a bitmap is never a list.</p></dd>
+
+
 <dt id="arg-na-rm">na.rm<a class="anchor" aria-label="anchor" href="#arg-na-rm"></a></dt>
 <dd><p>Ignored: a bitmap holds no <code>NA</code>.</p></dd>
 
@@ -177,7 +187,9 @@ a data frame with one column.</p>
 <code><a href="https://rdrr.io/r/base/range.html" class="external-link">range()</a></code> return decimal text, <code><a href="https://rdrr.io/r/base/double.html" class="external-link">as.double()</a></code> is an error when a value is
 at or above 2^53, and <code><a href="https://rdrr.io/r/base/length.html" class="external-link">length()</a></code> is an error above 2^53. It is an external
 pointer, not a vector, so it does not survive <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS()</a></code>, and <code>%in%</code>,
-<code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code>, <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> and data-frame columns are not available for it.</p>
+<code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code>, <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> and data-frame columns are not available for it:
+<code>%in%</code> and <code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code> are <code>zuroar_error_unsupported</code> errors, so use
+<code><a href="roar_contains.html">roar_contains()</a></code>.</p>
 <p>The values are read from the compressed form on demand and never
 expanded behind your back: an operation that needs them as a plain
 vector, such as <code>x[1] &lt;- 5</code>, <code>identical(x, y)</code> or <code>cumsum(x)</code>, is a

@@ -23,10 +23,15 @@ roar_remove(x, values, from, to)
 
 - values:
 
-  Whole numbers from 0 to 2^32 - 1, as an integer or double vector.
-  `NA`, negative and fractional values are errors. A logical vector is
-  an error too: use [`which()`](https://rdrr.io/r/base/which.html) to
-  turn one into positions.
+  Whole numbers from 0 to 2^32 - 1, as an integer or double vector, or a
+  bitmap, whose values are read without expanding it. `NA`, negative and
+  fractional values are errors. A logical vector is an error too: use
+  [`which()`](https://rdrr.io/r/base/which.html) to turn one into
+  positions. So is a number with a class, such as a `Date` or a bit64
+  `integer64`: use [`unclass()`](https://rdrr.io/r/base/class.html), or
+  [`as.character()`](https://rdrr.io/r/base/character.html) and
+  [`roar64()`](https://pedrobtz.github.io/zuroar/reference/roar64.md)
+  for an `integer64`.
 
 - from, to:
 

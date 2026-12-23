@@ -64,8 +64,11 @@ included, as <code><a href="https://rdrr.io/r/base/seq.html" class="external-lin
 
 <dl><dt id="arg-values">values<a class="anchor" aria-label="anchor" href="#arg-values"></a></dt>
 <dd><p>Whole numbers from 0 to 2^32 - 1, as an integer or double
-vector. <code>NA</code>, negative and fractional values are errors. A logical
-vector is an error too: use <code><a href="https://rdrr.io/r/base/which.html" class="external-link">which()</a></code> to turn one into positions.</p></dd>
+vector, or a bitmap, whose values are read without expanding it. <code>NA</code>,
+negative and fractional values are errors. A logical vector is an
+error too: use <code><a href="https://rdrr.io/r/base/which.html" class="external-link">which()</a></code> to turn one into positions. So is a number
+with a class, such as a <code>Date</code> or a bit64 <code>integer64</code>: use
+<code><a href="https://rdrr.io/r/base/class.html" class="external-link">unclass()</a></code>, or <code><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character()</a></code> and <code><a href="roar64.html">roar64()</a></code> for an <code>integer64</code>.</p></dd>
 
 
 <dt id="arg-optimize">optimize<a class="anchor" aria-label="anchor" href="#arg-optimize"></a></dt>

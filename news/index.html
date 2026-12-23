@@ -52,8 +52,23 @@
 <li><p><code><a href="../reference/roar_serialize.html">roar_serialize()</a></code> and <code><a href="../reference/roar_serialize.html">roar_unserialize()</a></code> write and read the portable Roaring format shared with Java, Go, Rust and Python. Reading treats the bytes as untrusted: bounded, validated, and a <code>zuroar_error_format</code> on anything corrupt, including a corrupt <code>.rds</code> file. <code><a href="../reference/roar_serial_config.html">roar_serial_config()</a></code> configures <code>mirai</code> daemons for the 64-bit class to come; 32-bit bitmaps need no configuration.</p></li>
 <li><p><code><a href="../reference/roar64.html">roar64()</a></code> and <code><a href="../reference/roar64.html">roar64_range()</a></code> build a <code>zuroar64</code>, a bitmap of values up to 2^64 - 1 that crosses into R as decimal text or doubles below 2^53. It has the 32-bit API; <code><a href="../reference/roar64_length.html">roar64_length()</a></code> gives its exact size and <code><a href="../reference/roar_serialize.html">roar64_unserialize()</a></code> reads its portable bytes. Every change to a <code>zuroar64</code> copies it, since CRoaring’s 64-bit bitmaps have no copy-on-write.</p></li>
 <li><p>A README, the Get started article and a benchmarks article that measures time and memory against base R and the bit package.</p></li>
+</ul><div class="section level3">
+<h3 id="fixes-from-the-pre-release-review-development-version">Fixes from the pre-release review<a class="anchor" aria-label="anchor" href="#fixes-from-the-pre-release-review-development-version"></a></h3>
+<ul><li>
+<code>roar64(x, optimize = FALSE)</code> of a 32-bit bitmap no longer crashes R when the result is read (<a href="https://github.com/pedrobtz/zuroar/issues/31" class="external-link">#31</a>).</li>
+<li>A bitmap is accepted wherever values are taken: <code>roar(y)</code>, <code>roar_add(x, y)</code>, <code>roar_contains(x, y)</code> and the rest read its values without expanding it. Values of every kind are read by region, never through a data pointer (<a href="https://github.com/pedrobtz/zuroar/issues/35" class="external-link">#35</a>).</li>
+<li>A number with a class, such as a bit64 <code>integer64</code> or a <code>Date</code>, is a <code>zuroar_error_value</code> instead of having its class stripped; <code>roar(bit64::NA_integer64_)</code> used to give <code>{0}</code> (<a href="https://github.com/pedrobtz/zuroar/issues/34" class="external-link">#34</a>).</li>
+<li>
+<code>%in%</code> and <code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code> on a <code>zuroar64</code> are errors on every R version, <code>zuroar_error_unsupported</code> naming <code><a href="../reference/roar_contains.html">roar_contains()</a></code> where R consults <code><a href="https://rdrr.io/r/base/mtfrm.html" class="external-link">mtfrm()</a></code>; on R 4.6 they used to compare printed text and miss values such as 100000 (<a href="https://github.com/pedrobtz/zuroar/issues/76" class="external-link">#76</a>).</li>
+<li>
+<code><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA()</a></code> on a bitmap is <code>FALSE</code> without reading a value (<a href="https://github.com/pedrobtz/zuroar/issues/38" class="external-link">#38</a>).</li>
+<li>C code that subsets a bitmap without dispatch, such as <code>.subset(x, i)</code>, gets an error for positions that are not strictly increasing, instead of a bitmap whose names no longer match its values (<a href="https://github.com/pedrobtz/zuroar/issues/33" class="external-link">#33</a>).</li>
+<li>
+<code>?zuroar-index</code> says that reordering the rows of a data frame with a bitmap column does not keep the column aligned (<a href="https://github.com/pedrobtz/zuroar/issues/32" class="external-link">#32</a>).</li>
 </ul></div>
-  </main></div>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
