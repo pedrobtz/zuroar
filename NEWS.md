@@ -64,7 +64,7 @@
   `roar(bit64::NA_integer64_)` used to give `{0}` (#34).
 * `%in%` and `match()` on a `zuroar64` are `zuroar_error_unsupported`
   errors naming `roar_contains()`; they used to compare printed text and
-  miss values such as 100000.
+  miss values such as 100000 (#76).
 * `anyNA()` on a bitmap is `FALSE` without reading a value (#38).
 * C code that subsets a bitmap without dispatch, such as `.subset(x, i)`,
   gets an error for positions that are not strictly increasing, instead

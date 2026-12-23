@@ -86,7 +86,7 @@ mtfrm.zuroar <- function(x) {
 # A zuroar64 is not a vector, but base match() still reaches mtfrm() for
 # it, whose default as.character() gives exact text that a probe such as
 # 100000 ("1e+05") would miss: a wrong answer, not an error. So match()
-# and %in% refuse it and name the exact test (#64).
+# and %in% refuse it and name the exact test (#76).
 #' @rdname zuroar-vector
 #' @export
 mtfrm.zuroar64 <- function(x) {

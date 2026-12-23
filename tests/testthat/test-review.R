@@ -371,7 +371,7 @@ test_that("values are read without a data pointer (#35)", {
   expect_identical(as.character(roar64(big)), text64(big))
 })
 
-test_that("a zuroar64 refuses %in% and match() (#64)", {
+test_that("a zuroar64 refuses %in% and match() (#76, #64)", {
   z <- roar64(c(1, 100000, 2^40))
   expect_error(100000 %in% z, class = "zuroar_error_unsupported")
   expect_error(match(1, z), class = "zuroar_error_unsupported")
