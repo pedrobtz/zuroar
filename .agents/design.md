@@ -524,11 +524,12 @@ kept compressed (D11). Positions count from 1 and are doubles, since a
   `zuroar64`, an external pointer, they are R's own error: base R's
   `match()` rejects a non-vector before it consults `mtfrm()` (found
   2026-11-06), so the RFC's `mtfrm()` plan could never have worked there.
-  *Corrected 2026-12-23 (Stage 11):* R 4.6 does consult `mtfrm()` for
-  it, through the default `as.character()`, so `100000 %in% z` compared
-  `"1e+05"` with `"100000"` and was `FALSE` for a value `z` holds.
-  `mtfrm.zuroar64()` now signals `zuroar_error_unsupported` naming
-  `roar_contains()`.
+  *Corrected 2026-12-23 (Stage 11, #76):* that holds on R 4.5, but R 4.6
+  does consult `mtfrm()` for it, through the default `as.character()`,
+  so `100000 %in% z` compared `"1e+05"` with `"100000"` and was `FALSE`
+  for a value `z` holds. `mtfrm.zuroar64()` now signals
+  `zuroar_error_unsupported` naming `roar_contains()`, so every R
+  version gives an error, R 4.5 its own.
 - **Positions** follow R where the design is silent (settled 2026-11-06,
   Stage 5): fractional positions truncate toward zero, zeros are dropped,
   and a logical index longer than `x` is a `zuroar_error_index` (R would

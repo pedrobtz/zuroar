@@ -62,9 +62,10 @@
 * A number with a class, such as a bit64 `integer64` or a `Date`, is a
   `zuroar_error_value` instead of having its class stripped;
   `roar(bit64::NA_integer64_)` used to give `{0}` (#34).
-* `%in%` and `match()` on a `zuroar64` are `zuroar_error_unsupported`
-  errors naming `roar_contains()`; they used to compare printed text and
-  miss values such as 100000 (#76).
+* `%in%` and `match()` on a `zuroar64` are errors on every R version,
+  `zuroar_error_unsupported` naming `roar_contains()` where R consults
+  `mtfrm()`; on R 4.6 they used to compare printed text and miss values
+  such as 100000 (#76).
 * `anyNA()` on a bitmap is `FALSE` without reading a value (#38).
 * C code that subsets a bitmap without dispatch, such as `.subset(x, i)`,
   gets an error for positions that are not strictly increasing, instead

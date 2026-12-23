@@ -373,9 +373,13 @@ test_that("values are read without a data pointer (#35)", {
 
 test_that("a zuroar64 refuses %in% and match() (#76, #64)", {
   z <- roar64(c(1, 100000, 2^40))
-  expect_error(100000 %in% z, class = "zuroar_error_unsupported")
-  expect_error(match(1, z), class = "zuroar_error_unsupported")
-  expect_error(z %in% c(1, 100000), class = "zuroar_error_unsupported")
+  # R 4.6 converts a classed table or x through mtfrm(); R 4.5 rejects a
+  # non-vector before it gets there, with R's own error. Either way an
+  # error, never an answer: mtfrm() itself carries the class.
+  expect_error(mtfrm(z), class = "zuroar_error_unsupported")
+  expect_error(100000 %in% z)
+  expect_error(match(1, z))
+  expect_error(z %in% c(1, 100000))
   expect_identical(roar_contains(z, c(100000, 2^40, 2)), c(TRUE, TRUE, FALSE))
 })
 
