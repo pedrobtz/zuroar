@@ -72,3 +72,8 @@
   of a bitmap whose names no longer match its values (#33).
 * `?zuroar-index` says that reordering the rows of a data frame with a
   bitmap column does not keep the column aligned (#32).
+
+* A whole double range end from 2^52 + 1 to 2^53 - 1 is exact on Windows arm64,
+  where R's own formatter could write it one too high, so `roar64_range()`,
+  `roar_add()`, `roar_remove()`, `roar_flip()`, `roar_count()` and
+  `roar_contains_range()` of a `zuroar64` used the wrong end there (#80).

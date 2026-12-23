@@ -151,7 +151,29 @@ check_scalar_value64 <- function(x, arg) {
       )
     )
   }
-  sprintf("%.0f", x)
+  whole_text(x)
+}
+
+# The decimal text of a whole double from 0 to 2^53 - 1, by integer
+# arithmetic rather than sprintf("%.0f"). R on Windows formats doubles with
+# its bundled trio, which works in long double; on Windows arm64 long double
+# is a plain double, and there "%.0f" of 2^52 + 1 to 2^53 - 1 can come out
+# one too high (#80). Split into two parts below 10^8, each an exact
+# integer: hi * 1e8 is exact below 2^53, so lo is too.
+whole_text <- function(x) {
+  hi <- floor(x / 1e8)
+  lo <- x - hi * 1e8
+  if (lo < 0) {
+    hi <- hi - 1
+    lo <- lo + 1e8
+  } else if (lo >= 1e8) {
+    hi <- hi + 1
+    lo <- lo - 1e8
+  }
+  if (hi == 0) {
+    return(sprintf("%d", as.integer(lo)))
+  }
+  sprintf("%d%08d", as.integer(hi), as.integer(lo))
 }
 
 check_range64 <- function(from, to) {
