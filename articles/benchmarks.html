@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">zuroar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -190,39 +190,39 @@ sizes.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">run</span><span class="op">(</span><span class="st">"dense"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     set        expression median_ms mem_alloc</span></span>
-<span><span class="co">#&gt; 1 dense       union: base   821.992  411.34MB</span></span>
-<span><span class="co">#&gt; 2 dense        union: bit     0.237    1.29MB</span></span>
-<span><span class="co">#&gt; 3 dense     union: zuroar     0.443   51.16KB</span></span>
-<span><span class="co">#&gt; 4 dense   intersect: base   737.277  392.28MB</span></span>
-<span><span class="co">#&gt; 5 dense    intersect: bit     0.230    1.22MB</span></span>
-<span><span class="co">#&gt; 6 dense intersect: zuroar     0.099        0B</span></span>
-<span><span class="co">#&gt; 7 dense      member: base   199.382   83.19MB</span></span>
-<span><span class="co">#&gt; 8 dense       member: bit     0.034  129.62KB</span></span>
-<span><span class="co">#&gt; 9 dense    member: zuroar     0.225   78.23KB</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 dense       union: base   827.453  411.34MB</span></span>
+<span><span class="co">#&gt; 2 dense        union: bit     0.462    1.29MB</span></span>
+<span><span class="co">#&gt; 3 dense     union: zuroar     0.626   51.13KB</span></span>
+<span><span class="co">#&gt; 4 dense   intersect: base   750.747  392.28MB</span></span>
+<span><span class="co">#&gt; 5 dense    intersect: bit     0.444    1.22MB</span></span>
+<span><span class="co">#&gt; 6 dense intersect: zuroar     0.278        0B</span></span>
+<span><span class="co">#&gt; 7 dense      member: base   169.346   83.19MB</span></span>
+<span><span class="co">#&gt; 8 dense       member: bit     0.042  129.62KB</span></span>
+<span><span class="co">#&gt; 9 dense    member: zuroar     0.416   78.23KB</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">run</span><span class="op">(</span><span class="st">"sparse"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      set        expression median_ms mem_alloc</span></span>
-<span><span class="co">#&gt; 1 sparse       union: base     0.296  892.43KB</span></span>
-<span><span class="co">#&gt; 2 sparse        union: bit     0.227    1.19MB</span></span>
-<span><span class="co">#&gt; 3 sparse     union: zuroar     0.030        0B</span></span>
-<span><span class="co">#&gt; 4 sparse   intersect: base     0.272  736.13KB</span></span>
-<span><span class="co">#&gt; 5 sparse    intersect: bit     0.234    1.19MB</span></span>
-<span><span class="co">#&gt; 6 sparse intersect: zuroar     0.010        0B</span></span>
-<span><span class="co">#&gt; 7 sparse      member: base     0.099  284.48KB</span></span>
-<span><span class="co">#&gt; 8 sparse       member: bit     0.034   78.22KB</span></span>
-<span><span class="co">#&gt; 9 sparse    member: zuroar     0.308   78.23KB</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 sparse       union: base     0.524  892.43KB</span></span>
+<span><span class="co">#&gt; 2 sparse        union: bit     0.445    1.19MB</span></span>
+<span><span class="co">#&gt; 3 sparse     union: zuroar     0.051        0B</span></span>
+<span><span class="co">#&gt; 4 sparse   intersect: base     0.487  736.13KB</span></span>
+<span><span class="co">#&gt; 5 sparse    intersect: bit     0.451    1.19MB</span></span>
+<span><span class="co">#&gt; 6 sparse intersect: zuroar     0.016        0B</span></span>
+<span><span class="co">#&gt; 7 sparse      member: base     0.205  284.48KB</span></span>
+<span><span class="co">#&gt; 8 sparse       member: bit     0.043   78.22KB</span></span>
+<span><span class="co">#&gt; 9 sparse    member: zuroar     0.533   78.23KB</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">run</span><span class="op">(</span><span class="st">"runs"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    set        expression median_ms mem_alloc</span></span>
-<span><span class="co">#&gt; 1 runs       union: base   347.571  271.48MB</span></span>
-<span><span class="co">#&gt; 2 runs        union: bit     0.223    1.19MB</span></span>
-<span><span class="co">#&gt; 3 runs     union: zuroar     0.007        0B</span></span>
-<span><span class="co">#&gt; 4 runs   intersect: base   268.287  256.22MB</span></span>
-<span><span class="co">#&gt; 5 runs    intersect: bit     0.212    1.19MB</span></span>
-<span><span class="co">#&gt; 6 runs intersect: zuroar     0.006        0B</span></span>
-<span><span class="co">#&gt; 7 runs      member: base    64.762   47.37MB</span></span>
-<span><span class="co">#&gt; 8 runs       member: bit     0.034   78.22KB</span></span>
-<span><span class="co">#&gt; 9 runs    member: zuroar     0.203   78.23KB</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 runs       union: base   370.769  271.48MB</span></span>
+<span><span class="co">#&gt; 2 runs        union: bit     0.448    1.19MB</span></span>
+<span><span class="co">#&gt; 3 runs     union: zuroar     0.010        0B</span></span>
+<span><span class="co">#&gt; 4 runs   intersect: base   346.902  256.22MB</span></span>
+<span><span class="co">#&gt; 5 runs    intersect: bit     0.447    1.19MB</span></span>
+<span><span class="co">#&gt; 6 runs intersect: zuroar     0.008        0B</span></span>
+<span><span class="co">#&gt; 7 runs      member: base    78.075   47.37MB</span></span>
+<span><span class="co">#&gt; 8 runs       member: bit     0.042   78.22KB</span></span>
+<span><span class="co">#&gt; 9 runs    member: zuroar     0.393   78.23KB</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="reading-the-results">Reading the results<a class="anchor" aria-label="anchor" href="#reading-the-results"></a>

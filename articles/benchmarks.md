@@ -132,45 +132,45 @@ run <- function(name) {
 
 run("dense")
 #>     set        expression median_ms mem_alloc
-#> 1 dense       union: base   821.992  411.34MB
-#> 2 dense        union: bit     0.237    1.29MB
-#> 3 dense     union: zuroar     0.443   51.16KB
-#> 4 dense   intersect: base   737.277  392.28MB
-#> 5 dense    intersect: bit     0.230    1.22MB
-#> 6 dense intersect: zuroar     0.099        0B
-#> 7 dense      member: base   199.382   83.19MB
-#> 8 dense       member: bit     0.034  129.62KB
-#> 9 dense    member: zuroar     0.225   78.23KB
+#> 1 dense       union: base   827.453  411.34MB
+#> 2 dense        union: bit     0.462    1.29MB
+#> 3 dense     union: zuroar     0.626   51.13KB
+#> 4 dense   intersect: base   750.747  392.28MB
+#> 5 dense    intersect: bit     0.444    1.22MB
+#> 6 dense intersect: zuroar     0.278        0B
+#> 7 dense      member: base   169.346   83.19MB
+#> 8 dense       member: bit     0.042  129.62KB
+#> 9 dense    member: zuroar     0.416   78.23KB
 ```
 
 ``` r
 
 run("sparse")
 #>      set        expression median_ms mem_alloc
-#> 1 sparse       union: base     0.296  892.43KB
-#> 2 sparse        union: bit     0.227    1.19MB
-#> 3 sparse     union: zuroar     0.030        0B
-#> 4 sparse   intersect: base     0.272  736.13KB
-#> 5 sparse    intersect: bit     0.234    1.19MB
-#> 6 sparse intersect: zuroar     0.010        0B
-#> 7 sparse      member: base     0.099  284.48KB
-#> 8 sparse       member: bit     0.034   78.22KB
-#> 9 sparse    member: zuroar     0.308   78.23KB
+#> 1 sparse       union: base     0.524  892.43KB
+#> 2 sparse        union: bit     0.445    1.19MB
+#> 3 sparse     union: zuroar     0.051        0B
+#> 4 sparse   intersect: base     0.487  736.13KB
+#> 5 sparse    intersect: bit     0.451    1.19MB
+#> 6 sparse intersect: zuroar     0.016        0B
+#> 7 sparse      member: base     0.205  284.48KB
+#> 8 sparse       member: bit     0.043   78.22KB
+#> 9 sparse    member: zuroar     0.533   78.23KB
 ```
 
 ``` r
 
 run("runs")
 #>    set        expression median_ms mem_alloc
-#> 1 runs       union: base   347.571  271.48MB
-#> 2 runs        union: bit     0.223    1.19MB
-#> 3 runs     union: zuroar     0.007        0B
-#> 4 runs   intersect: base   268.287  256.22MB
-#> 5 runs    intersect: bit     0.212    1.19MB
-#> 6 runs intersect: zuroar     0.006        0B
-#> 7 runs      member: base    64.762   47.37MB
-#> 8 runs       member: bit     0.034   78.22KB
-#> 9 runs    member: zuroar     0.203   78.23KB
+#> 1 runs       union: base   370.769  271.48MB
+#> 2 runs        union: bit     0.448    1.19MB
+#> 3 runs     union: zuroar     0.010        0B
+#> 4 runs   intersect: base   346.902  256.22MB
+#> 5 runs    intersect: bit     0.447    1.19MB
+#> 6 runs intersect: zuroar     0.008        0B
+#> 7 runs      member: base    78.075   47.37MB
+#> 8 runs       member: bit     0.042   78.22KB
+#> 9 runs    member: zuroar     0.393   78.23KB
 ```
 
 ## Reading the results

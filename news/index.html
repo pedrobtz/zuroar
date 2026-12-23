@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">zuroar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,7 +38,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="zuroar-development-version">zuroar (development version)<a class="anchor" aria-label="anchor" href="#zuroar-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.1.0" id="zuroar-010">zuroar 0.1.0<a class="anchor" aria-label="anchor" href="#zuroar-010"></a></h2>
 <ul><li><p>New package: compressed sets of unsigned integers built on a bundled copy of CRoaring 5.4.0. First release.</p></li>
 <li><p><code><a href="../reference/zuroar_info.html">zuroar_info()</a></code> reports the bundled CRoaring version, the SIMD paths compiled in, and the instruction sets the processor offers.</p></li>
 <li><p><code><a href="../reference/roar.html">roar()</a></code> and <code><a href="../reference/roar.html">roar_range()</a></code> build a 32-bit bitmap; <code><a href="../reference/roar_add.html">roar_add()</a></code> and <code><a href="../reference/roar_add.html">roar_remove()</a></code> return a changed copy, sharing unchanged containers; <code><a href="../reference/roar_contains.html">roar_contains()</a></code> tests membership.</p></li>
@@ -53,7 +53,7 @@
 <li><p><code><a href="../reference/roar64.html">roar64()</a></code> and <code><a href="../reference/roar64.html">roar64_range()</a></code> build a <code>zuroar64</code>, a bitmap of values up to 2^64 - 1 that crosses into R as decimal text or doubles below 2^53. It has the 32-bit API; <code><a href="../reference/roar64_length.html">roar64_length()</a></code> gives its exact size and <code><a href="../reference/roar_serialize.html">roar64_unserialize()</a></code> reads its portable bytes. Every change to a <code>zuroar64</code> copies it, since CRoaring’s 64-bit bitmaps have no copy-on-write.</p></li>
 <li><p>A README, the Get started article and a benchmarks article that measures time and memory against base R and the bit package.</p></li>
 </ul><div class="section level3">
-<h3 id="fixes-from-the-pre-release-review-development-version">Fixes from the pre-release review<a class="anchor" aria-label="anchor" href="#fixes-from-the-pre-release-review-development-version"></a></h3>
+<h3 id="fixes-from-the-pre-release-review-0-1-0">Fixes from the pre-release review<a class="anchor" aria-label="anchor" href="#fixes-from-the-pre-release-review-0-1-0"></a></h3>
 <ul><li>
 <code>roar64(x, optimize = FALSE)</code> of a 32-bit bitmap no longer crashes R when the result is read (<a href="https://github.com/pedrobtz/zuroar/issues/31" class="external-link">#31</a>).</li>
 <li>A bitmap is accepted wherever values are taken: <code>roar(y)</code>, <code>roar_add(x, y)</code>, <code>roar_contains(x, y)</code> and the rest read its values without expanding it. Values of every kind are read by region, never through a data pointer (<a href="https://github.com/pedrobtz/zuroar/issues/35" class="external-link">#35</a>).</li>
