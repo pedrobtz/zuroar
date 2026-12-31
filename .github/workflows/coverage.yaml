@@ -1,10 +1,9 @@
 on:
-  # No `push:`: a pull request already checks its merge with main,
-  # and the schedule checks main (r-actions README, "Pushes to main").
+  # Main only, weekly and on demand: no pull request runs coverage
+  # (maintainer, 2026-12-31).
   schedule:
     - cron: "33 20 * * 0"
   workflow_dispatch:
-  pull_request:
 
 name: coverage
 
@@ -14,7 +13,7 @@ concurrency:
 
 jobs:
   coverage:
-    uses: pedrobtz/r-actions/.github/workflows/coverage.yml@4062705ecc3560e85ec8045b30d0e9951fa447a2 # v1 (v1.30.0)
+    uses: pedrobtz/r-actions/.github/workflows/coverage.yml@25ef8ffd7a6d67d412f7b847d96c299c776e1e4b # v1.63.0
     with:
       badge-branch: gh-pages
       badge-path: badges/coverage.svg
