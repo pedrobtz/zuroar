@@ -124,15 +124,18 @@
 - `roar64(x, optimize = FALSE)` of a 32-bit bitmap no longer crashes R
   when the result is read
   ([\#31](https://github.com/pedrobtz/zuroar/issues/31)).
+
 - A bitmap is accepted wherever values are taken: `roar(y)`,
   `roar_add(x, y)`, `roar_contains(x, y)` and the rest read its values
   without expanding it. Values of every kind are read by region, never
   through a data pointer
   ([\#35](https://github.com/pedrobtz/zuroar/issues/35)).
+
 - A number with a class, such as a bit64 `integer64` or a `Date`, is a
   `zuroar_error_value` instead of having its class stripped;
   `roar(bit64::NA_integer64_)` used to give `{0}`
   ([\#34](https://github.com/pedrobtz/zuroar/issues/34)).
+
 - `%in%` and [`match()`](https://rdrr.io/r/base/match.html) on a
   `zuroar64` are errors on every R version, `zuroar_error_unsupported`
   naming
@@ -140,13 +143,28 @@
   where R consults [`mtfrm()`](https://rdrr.io/r/base/mtfrm.html); on R
   4.6 they used to compare printed text and miss values such as 100000
   ([\#76](https://github.com/pedrobtz/zuroar/issues/76)).
+
 - [`anyNA()`](https://rdrr.io/r/base/NA.html) on a bitmap is `FALSE`
   without reading a value
   ([\#38](https://github.com/pedrobtz/zuroar/issues/38)).
+
 - C code that subsets a bitmap without dispatch, such as
   `.subset(x, i)`, gets an error for positions that are not strictly
   increasing, instead of a bitmap whose names no longer match its values
   ([\#33](https://github.com/pedrobtz/zuroar/issues/33)).
+
 - `?zuroar-index` says that reordering the rows of a data frame with a
   bitmap column does not keep the column aligned
   ([\#32](https://github.com/pedrobtz/zuroar/issues/32)).
+
+- A whole double range end from 2^52 + 1 to 2^53 - 1 is exact on Windows
+  arm64, where R’s own formatter could write it one too high, so
+  [`roar64_range()`](https://pedrobtz.github.io/zuroar/reference/roar64.md),
+  [`roar_add()`](https://pedrobtz.github.io/zuroar/reference/roar_add.md),
+  [`roar_remove()`](https://pedrobtz.github.io/zuroar/reference/roar_add.md),
+  [`roar_flip()`](https://pedrobtz.github.io/zuroar/reference/roar_union.md),
+  [`roar_count()`](https://pedrobtz.github.io/zuroar/reference/roar_rank.md)
+  and
+  [`roar_contains_range()`](https://pedrobtz.github.io/zuroar/reference/roar_rank.md)
+  of a `zuroar64` used the wrong end there
+  ([\#80](https://github.com/pedrobtz/zuroar/issues/80)).
